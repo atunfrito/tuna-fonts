@@ -307,6 +307,9 @@ pub struct Estilo {
 pub struct Familia {
     pub nombre: String,
     pub categoria: String,
+    /// La de su estilo normal (ver `categoria::subclasificar`).
+    #[serde(default)]
+    pub subcategoria: String,
     pub origen: Origen,
     pub activa: bool,
     pub imprescindible: bool,
@@ -348,6 +351,7 @@ pub fn agrupar(entradas: &[Entrada], caras: &dyn Fn(&Path) -> Result<Vec<Cara>, 
                     Familia {
                         nombre,
                         categoria: "display".into(),
+                        subcategoria: String::new(),
                         origen: e.origen,
                         activa: e.activa,
                         imprescindible: false,
@@ -367,6 +371,7 @@ pub fn agrupar(entradas: &[Entrada], caras: &dyn Fn(&Path) -> Result<Vec<Cara>, 
                     let f = por.entry(c.familia.to_lowercase()).or_insert_with(|| Familia {
                         nombre: c.familia.clone(),
                         categoria: c.categoria.clone(),
+                        subcategoria: c.subcategoria.clone(),
                         origen: e.origen,
                         activa: false,
                         imprescindible: es_imprescindible(&c.familia),
@@ -398,6 +403,7 @@ pub fn agrupar(entradas: &[Entrada], caras: &dyn Fn(&Path) -> Result<Vec<Cara>, 
                     if normal && !f.estilos.iter().any(|s| !s.cursiva && s.peso == 400) {
                         f.archivo = archivo.clone();
                         f.categoria = c.categoria.clone();
+                        f.subcategoria = c.subcategoria.clone();
                     }
                     let repetido = f.estilos.iter().find(|s| s.nombre == c.estilo && s.peso == c.peso && s.cursiva == c.cursiva);
                     if let Some(s) = repetido {

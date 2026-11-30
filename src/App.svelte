@@ -37,6 +37,8 @@
   let cat = $state(null);
   // Filtro por función OpenType (versalitas, números antiguos…), combinable con la categoría.
   let rasgo = $state(null);
+  // Subcategoría dentro de la categoría elegida (serif antigua, sans humanista…).
+  let subcat = $state(null);
   const RASGOS = { smcp: ["smcp", "c2sc"], onum: ["onum"], tnum: ["tnum"], liga: ["liga", "dlig"], swsh: ["swsh"], ss: ["ss", "salt"], frac: ["frac"] };
   const tieneRasgo = (f, r) => RASGOS[r].some((x) => f.rasgos?.includes(x));
   let q = $state("");
@@ -137,6 +139,7 @@
     base.filter(
       (f) =>
         (!cat || f.categoria === cat) &&
+        (!subcat || f.subcategoria === subcat) &&
         (!rasgo || tieneRasgo(f, rasgo)) &&
         (!ql || f.nombre.toLowerCase().includes(ql)) &&
         (filtro === "todas" || (filtro === "activas") === (f.activa || bloqueada(f))),
@@ -178,6 +181,14 @@
     const c = {};
     if (enDescubrir) return c;
     for (const f of base) for (const r in RASGOS) if (tieneRasgo(f, r)) c[r] = (c[r] ?? 0) + 1;
+    return c;
+  });
+  // Cuántas hay de cada subcategoría en la categoría elegida (no en Descubrir:
+  // el catálogo de Google no lo dice).
+  const subCuentas = $derived.by(() => {
+    const c = {};
+    if (!cat || enDescubrir) return c;
+    for (const f of base) if (f.categoria === cat && f.subcategoria) c[f.subcategoria] = (c[f.subcategoria] ?? 0) + 1;
     return c;
   });
   const catCuentas = $derived.by(() => {
@@ -245,6 +256,7 @@
   // se quita también: si no, la lista seguiría filtrada sin que se viera por qué.
   $effect(() => {
     if (!ajustes.verCategorias && cat) cat = null;
+    if (!cat && subcat) subcat = null;
     if (!ajustes.verRasgos && rasgo) rasgo = null;
   });
   // El punto de cada carpeta: si está todo activo lo desactiva; si no, lo activa todo.
@@ -259,7 +271,7 @@
       : detalleF
         ? t("especimen")
         : cat
-          ? t("cat." + cat)
+          ? t("cat." + cat) + (subcat ? " · " + t("sub." + subcat) : "")
           : enDescubrir
             ? t("google")
             : seccion === "favoritas"
@@ -659,7 +671,10 @@
     pie={t("activas", { n: activasN, total: instaladas.length })}
     bind:renombrando
     onseccion={irA}
-    oncat={(c) => ((cat = c), (detalle = null), (comparar = []))}
+    oncat={(c) => ((cat = c), (subcat = null), (detalle = null), (comparar = []))}
+    {subcat}
+    {subCuentas}
+    onsubcat={(s) => ((subcat = s), (detalle = null), (comparar = []))}
     onnueva={crearColeccion}
     onrenombrar={renombrar}
     onanadirCarpeta={anadirCarpeta}

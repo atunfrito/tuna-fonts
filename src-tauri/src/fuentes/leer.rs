@@ -28,6 +28,10 @@ pub struct Cara {
     pub peso: u16,
     pub cursiva: bool,
     pub categoria: String,
+    /// Dentro de serif o sans: antigua, transicion, moderna, slab / grotesca,
+    /// humanista, geometrica, redondeada. Vacía si no está claro.
+    #[serde(default)]
+    pub subcategoria: String,
     /// Funciones OpenType que interesan para filtrar (smcp, onum, liga…).
     #[serde(default)]
     pub rasgos: Vec<String>,
@@ -284,7 +288,9 @@ pub fn caras(ruta: &Path) -> Result<Vec<Cara>, String> {
                 d.codepages = be32(o, 78);
             }
         }
-        fuera.push(Cara { familia, familia_win, estilo, completo, peso, cursiva, categoria: categoria::clasificar(&d).into(), rasgos: rasgos.clone(), muestra });
+        let cat = categoria::clasificar(&d);
+        let subcategoria = categoria::subclasificar(&d, cat).into();
+        fuera.push(Cara { familia, familia_win, estilo, completo, peso, cursiva, categoria: cat.into(), subcategoria, rasgos: rasgos.clone(), muestra });
     }
     if fuera.is_empty() {
         return Err("el archivo no trae ninguna fuente".into());

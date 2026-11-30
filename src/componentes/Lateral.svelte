@@ -8,12 +8,14 @@
 
   // seccion: instaladas | descubrir | favoritas | col:<id> | car:<ruta>
   let {
-    seccion, cat, cuentas, catCuentas, rasgo = null, rasgoCuentas = {}, colecciones, carpetas, abiertas = {}, plegados = {}, verCategorias = true, verRasgos = true, pie, renombrando = $bindable(),
-    onseccion, oncat, onrasgo, onnueva, onrenombrar, onanadirCarpeta, onabrir, onalternarCarpeta, onplegar, onajustes, onacerca,
+    seccion, cat, cuentas, catCuentas, rasgo = null, rasgoCuentas = {}, subcat = null, subCuentas = {}, colecciones, carpetas, abiertas = {}, plegados = {}, verCategorias = true, verRasgos = true, pie, renombrando = $bindable(),
+    onseccion, oncat, onsubcat, onrasgo, onnueva, onrenombrar, onanadirCarpeta, onabrir, onalternarCarpeta, onplegar, onajustes, onacerca,
   } = $props();
 
   const CATEGORIAS = ["sans", "serif", "script", "display", "mono", "otros"];
   const categoriasVisibles = $derived(CATEGORIAS.filter((c) => (catCuentas[c] ?? 0) > 0 || cat === c));
+  const SUBCATEGORIAS = { serif: ["antigua", "transicion", "moderna", "slab"], sans: ["grotesca", "humanista", "geometrica", "redondeada"] };
+  const subVisibles = $derived((SUBCATEGORIAS[cat] ?? []).filter((s) => (subCuentas[s] ?? 0) > 0 || subcat === s));
   const RASGOS = ["smcp", "onum", "tnum", "liga", "swsh", "ss", "frac"];
   const rasgosVisibles = $derived(RASGOS.filter((r) => (rasgoCuentas[r] ?? 0) > 0 || rasgo === r));
 
@@ -191,7 +193,15 @@
       <div class="grupo">
         <div class="titulo">{@render plegable("cat", t("grupo.categorias"))}</div>
         {#each plegados.cat ? [] : categoriasVisibles as c (c)}
-          {@render item(t("cat." + c), cat === c, () => oncat(cat === c ? null : c), catCuentas[c] ?? 0)}
+          {@render item(t("cat." + c), cat === c && !subcat, () => oncat(cat === c && !subcat ? null : c), catCuentas[c] ?? 0)}
+          <!-- Al elegir serif o sans, sus subcategorías debajo. -->
+          {#if cat === c && subVisibles.length}
+            <div class="subs">
+              {#each subVisibles as s (s)}
+                {@render item(t("sub." + s), subcat === s, () => onsubcat(subcat === s ? null : s), subCuentas[s] ?? 0, { titulo: t("sub." + s + "Pista") })}
+              {/each}
+            </div>
+          {/if}
         {/each}
       </div>
     {/if}
@@ -290,6 +300,8 @@
   .plegar:hover :global(svg), .plegar:focus-visible :global(svg), .plegar.plegado :global(svg) { opacity: 1; }
   .plegar.plegado :global(svg) { transform: none; }
   .grupo:has(.plegado) { gap: 0; }
+
+  .subs { display: flex; flex-direction: column; gap: 1px; padding-left: 16px; animation: tf-up 0.2s ease-out; }
 
   /* Árbol de carpetas vigiladas */
   .nodo {

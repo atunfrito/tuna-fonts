@@ -54,7 +54,7 @@
   );
   const otros = $derived(f.categoria === "otros");
   const meta = $derived(
-    `${f.estilos.length} ${f.estilos.length === 1 ? t("estilo") : t("estilos")} · ${t("origen." + f.origen)} · ${t("cat." + f.categoria)}` +
+    `${f.estilos.length} ${f.estilos.length === 1 ? t("estilo") : t("estilos")} · ${t("origen." + f.origen)} · ${t("cat." + f.categoria)}${f.subcategoria ? " · " + t("sub." + f.subcategoria) : ""}` +
       (f.categoriaAuto ? ` (${t("categoria.aMano")})` : ""),
   );
   const juegos = $derived(

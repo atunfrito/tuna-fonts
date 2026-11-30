@@ -65,7 +65,7 @@ let cruda = [];
 const conCategorias = (lista) =>
   lista.map((f) => {
     const c = ajustes.categorias?.[f.nombre];
-    return c && c !== f.categoria ? { ...f, categoria: c, categoriaAuto: f.categoria } : f;
+    return c && c !== f.categoria ? { ...f, categoria: c, categoriaAuto: f.categoria, subcategoria: "" } : f;
   });
 
 /** Pone la categoría a mano (o la automática, con `cat` = null) a estas familias. */
