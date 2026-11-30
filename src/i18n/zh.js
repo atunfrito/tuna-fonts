@@ -396,4 +396,9 @@ export default {
   "errR.admin": "无法以管理员权限完成",
   "errR.web": "只能打开网址",
   "categoria.aMano": "手动设置",
+  "car.desplegar": "显示子文件夹",
+  "car.plegar": "隐藏子文件夹",
+  "car.activarTodo": "启用此文件夹中的全部字体",
+  "car.desactivarTodo": "停用此文件夹中的全部字体",
+  "car.parte": "{n} 个文件中有 {a} 个已启用",
 };

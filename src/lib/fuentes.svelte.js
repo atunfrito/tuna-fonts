@@ -163,6 +163,21 @@ export async function alternar(nombres, activar, desbloqueadas) {
   }
 }
 
+/** Todo lo de una carpeta vigilada (o subcarpeta), con sus subcarpetas. */
+export async function alternarCarpeta(ruta, activar) {
+  fuentes.ocupado = true;
+  try {
+    const r = await llamar("alternar_carpeta", { ruta, activar });
+    poner(r.familias);
+    return resumen(r);
+  } catch (e) {
+    avisar("err", t("err.una"), String(e));
+    return null;
+  } finally {
+    fuentes.ocupado = false;
+  }
+}
+
 export async function instalar(rutas, paraTodos) {
   fuentes.ocupado = true;
   try {

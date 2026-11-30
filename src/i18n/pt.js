@@ -382,4 +382,9 @@ export default {
   "errR.admin": "não foi possível concluir com permissão de administrador",
   "errR.web": "só endereços da web podem ser abertos",
   "categoria.aMano": "definida à mão",
+  "car.desplegar": "mostrar subpastas",
+  "car.plegar": "ocultar subpastas",
+  "car.activarTodo": "ativar tudo desta pasta",
+  "car.desactivarTodo": "desativar tudo desta pasta",
+  "car.parte": "{a} de {n} arquivos ativos",
 };

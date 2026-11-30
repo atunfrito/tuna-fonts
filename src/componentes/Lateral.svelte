@@ -1,5 +1,5 @@
 <script>
-  import { SlidersHorizontal, Sun, Moon, Plus } from "@lucide/svelte";
+  import { SlidersHorizontal, Sun, Moon, Plus, ChevronRight } from "@lucide/svelte";
   import Segmentado from "./Segmentado.svelte";
   import Actualizacion from "./Actualizacion.svelte";
   import { temaActual, ponerTema, version } from "../lib/ajustes.svelte.js";
@@ -8,8 +8,8 @@
 
   // seccion: instaladas | descubrir | favoritas | col:<id> | car:<ruta>
   let {
-    seccion, cat, cuentas, catCuentas, rasgo = null, rasgoCuentas = {}, colecciones, carpetas, pie, renombrando = $bindable(),
-    onseccion, oncat, onrasgo, onnueva, onrenombrar, onanadirCarpeta, onajustes, onacerca,
+    seccion, cat, cuentas, catCuentas, rasgo = null, rasgoCuentas = {}, colecciones, carpetas, abiertas = {}, pie, renombrando = $bindable(),
+    onseccion, oncat, onrasgo, onnueva, onrenombrar, onanadirCarpeta, onabrir, onalternarCarpeta, onajustes, onacerca,
   } = $props();
 
   const CATEGORIAS = ["sans", "serif", "script", "display", "mono", "otros"];
@@ -67,6 +67,43 @@
     <span class="texto">{texto}</span>
     {#if cuenta != null && cuenta !== ""}<span class="cuenta num">{cuenta}</span>{/if}
   </button>
+{/snippet}
+
+<!-- Una carpeta vigilada o subcarpeta: flecha para desplegar, punto con su
+     estado (pulsarlo activa o desactiva todo lo de dentro) y nombre con cuenta. -->
+{#snippet carpetaNodo(c)}
+  {@const abierta = !!abiertas[c.ruta]}
+  {@const activo = seccion === "car:" + c.ruta}
+  <div class="nodo" class:activo style:--nivel={c.nivel}>
+    <button
+      type="button"
+      class="flecha"
+      class:abierta
+      class:sin={!c.hijos.length}
+      tabindex={c.hijos.length ? 0 : -1}
+      aria-hidden={!c.hijos.length}
+      aria-expanded={c.hijos.length ? abierta : undefined}
+      aria-label={abierta ? t("car.plegar") : t("car.desplegar")}
+      onclick={() => c.hijos.length && onabrir(c.ruta)}
+    ><ChevronRight size={12} strokeWidth={2.2} /></button>
+    <button
+      type="button"
+      class="estado {c.estado}"
+      disabled={!c.total}
+      title={c.estado === "todo" ? t("car.desactivarTodo") : c.estado === "parte" ? t("car.parte", { a: c.activos, n: c.total }) + " · " + t("car.activarTodo") : t("car.activarTodo")}
+      aria-label={c.estado === "todo" ? t("car.desactivarTodo") : t("car.activarTodo")}
+      onclick={() => onalternarCarpeta(c)}
+    ></button>
+    <button type="button" class="nombre" onclick={() => onseccion("car:" + c.ruta)} title={c.ruta} aria-current={activo ? "page" : undefined}>
+      <span class="texto">{c.nombre}</span>
+      <span class="cuenta num">{c.cuenta}</span>
+    </button>
+  </div>
+  {#if abierta}
+    {#each c.hijos as h (h.ruta)}
+      {@render carpetaNodo(h)}
+    {/each}
+  {/if}
 {/snippet}
 
 {#snippet cabecera(texto, titulo, alPulsar)}
@@ -137,7 +174,7 @@
     <div class="grupo">
       {@render cabecera(t("grupo.carpetas"), t("car.anadir"), onanadirCarpeta)}
       {#each carpetas as c (c.ruta)}
-        {@render item(c.nombre, seccion === "car:" + c.ruta, () => onseccion("car:" + c.ruta), c.cuenta, { titulo: c.ruta })}
+        {@render carpetaNodo(c)}
       {/each}
     </div>
 
@@ -234,6 +271,42 @@
   .mas:hover { background: var(--hov); color: var(--ink); }
   .texto { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 1px; }
   .cuenta { margin-left: auto; font-size: var(--fs-small); color: var(--ink3); }
+  /* Árbol de carpetas vigiladas */
+  .nodo {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    padding-left: calc(2px + var(--nivel, 0) * 14px);
+    border-radius: 6px;
+    color: var(--ink2);
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .nodo:hover { background: var(--hov); }
+  .nodo.activo { background: var(--chip); color: var(--ink); }
+  .nodo.activo .nombre { font-weight: 600; }
+  .nodo button { border: 0; background: transparent; color: inherit; padding: 0; }
+  .flecha {
+    flex: none; width: 18px; height: 22px; display: grid; place-items: center; border-radius: 5px; color: var(--ink3) !important;
+    transition: color 0.15s, background-color 0.15s;
+  }
+  .flecha :global(svg) { display: block; transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.5, 1); }
+  .flecha.abierta :global(svg) { transform: rotate(90deg); }
+  .flecha:hover { background: var(--hov); color: var(--ink) !important; }
+  .flecha.sin { visibility: hidden; }
+  /* El punto: lleno = todo activo, mitad = parte, hueco = nada. */
+  .estado { position: relative; flex: none; width: 20px; height: 22px; border-radius: 5px; }
+  .estado::after {
+    content: ""; position: absolute; left: 6px; top: 7.5px; width: 8px; height: 8px; border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--line2);
+    transition: background 0.2s, box-shadow 0.2s, transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .estado.todo::after { background: var(--ink); box-shadow: none; }
+  .estado.parte::after { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .estado.nada::after { box-shadow: inset 0 0 0 1.5px var(--ink3); }
+  .estado:not(:disabled):hover::after { transform: scale(1.3); }
+  .estado:disabled { cursor: default; }
+  .nombre { flex: 1 1 auto; min-width: 0; height: 30px; display: flex; align-items: center; gap: 9px; padding: 0 10px 0 2px !important; font: 500 var(--fs-body) var(--sans); text-align: left; }
+
   .renombrar {
     height: 30px;
     padding: 0 10px;

@@ -327,6 +327,10 @@ pub struct Familia {
     /// el texto de la interfaz.
     #[serde(default)]
     pub muestra: String,
+    /// Sus archivos que no están activos ahora. La barra lateral lo usa para el
+    /// estado de cada carpeta vigilada (todo, parte o nada activo).
+    #[serde(default)]
+    pub apagados: Vec<String>,
 }
 
 /// Agrupa las entradas ya leídas por familia.
@@ -349,11 +353,12 @@ pub fn agrupar(entradas: &[Entrada], caras: &dyn Fn(&Path) -> Result<Vec<Cara>, 
                         imprescindible: false,
                         estilos: vec![],
                         archivo: archivo.clone(),
-                        archivos: vec![archivo],
+                        archivos: vec![archivo.clone()],
                         error: Some(err),
                         rasgos: vec![],
                         duplicados: vec![],
                         muestra: String::new(),
+                        apagados: if e.activa { vec![] } else { vec![archivo.clone()] },
                     },
                 );
             }
@@ -372,6 +377,7 @@ pub fn agrupar(entradas: &[Entrada], caras: &dyn Fn(&Path) -> Result<Vec<Cara>, 
                         rasgos: vec![],
                         duplicados: vec![],
                         muestra: String::new(),
+                        apagados: vec![],
                     });
                     for r in &c.rasgos {
                         if !f.rasgos.contains(r) {
@@ -379,6 +385,9 @@ pub fn agrupar(entradas: &[Entrada], caras: &dyn Fn(&Path) -> Result<Vec<Cara>, 
                         }
                     }
                     f.activa |= e.activa;
+                    if !e.activa && !f.apagados.contains(&archivo) {
+                        f.apagados.push(archivo.clone());
+                    }
                     if f.muestra.is_empty() {
                         f.muestra = c.muestra.clone();
                     }

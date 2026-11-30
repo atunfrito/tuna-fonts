@@ -25,7 +25,7 @@
   import { ajustes, enTauri, temaActual } from "./lib/ajustes.svelte.js";
   import { t, locale } from "./lib/i18n.svelte.js";
   import { avisar } from "./lib/avisos.svelte.js";
-  import { fuentes, iniciarFuentes, actualizarFuentes, alternar, desinstalar, ponerCategoria, mostrarEnExplorador, instalar, estiloDe, ponerLista, llamar } from "./lib/fuentes.svelte.js";
+  import { fuentes, iniciarFuentes, actualizarFuentes, alternar, alternarCarpeta, desinstalar, ponerCategoria, mostrarEnExplorador, instalar, estiloDe, ponerLista, llamar } from "./lib/fuentes.svelte.js";
   import { biblioteca, iniciarBiblioteca, alternarFavorita, aFavoritas, nuevaColeccion, renombrar, eliminarColeccion, aColeccion, copiaColeccion } from "./lib/biblioteca.svelte.js";
   import { descubrir, cargarCatalogo, pedirVistasPorTexto, precargar, instalarGoogle } from "./lib/descubrir.svelte.js";
   import { arrastre, empezarArrastre } from "./lib/arrastre.svelte.js";
@@ -191,7 +191,61 @@
     descubrir.lista.length ? (descubrir.lista.length >= 1000 ? (Math.floor(descubrir.lista.length / 100) / 10).toLocaleString(locale()) + "k" : descubrir.lista.length) : "",
   );
   const cuentas = $derived({ instaladas: instaladas.length, descubrir: cuentaGoogle, favoritas: biblioteca.favoritas.length });
-  const carpetasCuenta = $derived(carpetas.map((c) => ({ ...c, cuenta: fuentes.lista.filter((f) => enCarpeta(f, c.ruta)).length })));
+  // Árbol de cada carpeta vigilada con sus subcarpetas: cuántas familias hay en
+  // cada rama y si sus archivos están todos activos, algunos o ninguno.
+  const sinBarra = (r) => r.replace(/\\+$/, "");
+  const arbolCarpetas = $derived.by(() => {
+    const nuevo = (ruta, nombre) => ({ ruta, nombre, hijos: new Map(), fams: new Set(), total: 0, activos: 0 });
+    const raices = carpetas.map((c) => ({ ...nuevo(sinBarra(c.ruta), c.nombre), prefijo: sinBarra(c.ruta).toLowerCase() + "\\" }));
+    for (const f of fuentes.lista) {
+      const apagados = new Set((f.apagados ?? []).map((a) => a.toLowerCase()));
+      for (const a of f.archivos) {
+        const al = a.toLowerCase();
+        const r = raices.find((x) => al.startsWith(x.prefijo));
+        if (!r) continue;
+        const on = !apagados.has(al);
+        const contar = (n) => {
+          n.fams.add(f.nombre);
+          n.total++;
+          if (on) n.activos++;
+        };
+        contar(r);
+        const trozos = a.slice(r.prefijo.length).split("\\");
+        trozos.pop(); // el nombre del archivo
+        let n = r;
+        for (const trozo of trozos) {
+          const k = trozo.toLowerCase();
+          if (!n.hijos.has(k)) n.hijos.set(k, nuevo(n.ruta + "\\" + trozo, trozo));
+          n = n.hijos.get(k);
+          contar(n);
+        }
+      }
+    }
+    const orden = (a, b) => a.nombre.localeCompare(b.nombre, undefined, { numeric: true, sensitivity: "base" });
+    const cerrar = (n, nivel) => ({
+      ruta: n.ruta,
+      nombre: n.nombre,
+      nivel,
+      cuenta: n.fams.size,
+      total: n.total,
+      activos: n.activos,
+      estado: !n.total ? "vacia" : n.activos === n.total ? "todo" : n.activos ? "parte" : "nada",
+      hijos: [...n.hijos.values()].sort(orden).map((h) => cerrar(h, nivel + 1)),
+    });
+    return raices.map((r) => cerrar(r, 0));
+  });
+  const carpetaRaiz = $derived(carpeta ? carpetas.find((c) => sinBarra(c.ruta).toLowerCase() === sinBarra(carpeta).toLowerCase()) : null);
+  function abrirCarpeta(ruta) {
+    const a = { ...ajustes.carpetasAbiertas };
+    if (a[ruta]) delete a[ruta];
+    else a[ruta] = true;
+    ajustes.carpetasAbiertas = a;
+  }
+  // El punto de cada carpeta: si está todo activo lo desactiva; si no, lo activa todo.
+  async function alternarRama(n) {
+    if (fuentes.ocupado || !n.total) return;
+    await alternarCarpeta(n.ruta, n.estado !== "todo");
+  }
 
   const cabecera = $derived(
     comparadas.length
@@ -207,7 +261,7 @@
               : coleccion
                 ? coleccion.nombre
                 : carpeta
-                  ? (carpetas.find((c) => c.ruta === carpeta)?.nombre ?? "")
+                  ? (carpetaRaiz?.nombre ?? sinBarra(carpeta).split("\\").pop())
                   : t("sec.instaladas"),
   );
   const vistaNormal = $derived(!detalleF && !comparadas.length);
@@ -434,8 +488,8 @@
     iniciarActualizador();
     iniciarFuentes();
     precargar(muestraDe);
-    if (!enTauri) return;
     llamar("carpetas").then((l) => (carpetas = l));
+    if (!enTauri) return;
     // Lo que se pide desde el menú de la bandeja (la ventana ya está a la vista).
     let quitarBandeja;
     import("@tauri-apps/api/event").then(async ({ listen }) => {
@@ -583,7 +637,10 @@
     {rasgoCuentas}
     onrasgo={(r) => ((rasgo = r), (detalle = null), (comparar = []))}
     colecciones={biblioteca.colecciones}
-    carpetas={carpetasCuenta}
+    carpetas={arbolCarpetas}
+    abiertas={ajustes.carpetasAbiertas}
+    onabrir={abrirCarpeta}
+    onalternarCarpeta={alternarRama}
     pie={t("activas", { n: activasN, total: instaladas.length })}
     bind:renombrando
     onseccion={irA}
@@ -680,7 +737,7 @@
         <Folder size={16} strokeWidth={1.9} />
         <span>{t("folderInfo")}</span>
         <button type="button" class="pild blanca" onclick={anadirCarpeta}>{t("addAnother")}</button>
-        <button type="button" class="pild clara" onclick={quitarCarpeta}>{t("stopWatching")}</button>
+        {#if carpetaRaiz}<button type="button" class="pild clara" onclick={quitarCarpeta}>{t("stopWatching")}</button>{/if}
       </div>
     {/if}
 

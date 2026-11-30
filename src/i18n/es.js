@@ -394,4 +394,9 @@ export default {
   "errR.admin": "no se ha podido terminar con permisos de administrador",
   "errR.web": "solo se abren direcciones web",
   "categoria.aMano": "puesta a mano",
+  "car.desplegar": "ver subcarpetas",
+  "car.plegar": "ocultar subcarpetas",
+  "car.activarTodo": "activar todo lo de esta carpeta",
+  "car.desactivarTodo": "desactivar todo lo de esta carpeta",
+  "car.parte": "{a} de {n} archivos activos",
 };

@@ -33,6 +33,8 @@ const POR_DEFECTO = {
   // Una consulta a GitHub al abrir para ver si hay versión nueva (desactivable).
   buscarActualizaciones: true,
   carpetasApagadas: false,
+  // Carpetas vigiladas desplegadas en la barra lateral (ruta -> true).
+  carpetasAbiertas: {},
   // Zoom de toda la interfaz (1 = 100 %).
   escala: 1,
   // familia -> categoría elegida a mano (gana a la automática).

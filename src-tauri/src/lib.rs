@@ -50,6 +50,16 @@ impl Estado {
     fn archivo_carpetas(&self) -> PathBuf {
         self.ent.datos.join("carpetas.json")
     }
+    /// Las fuentes de carpetas vigiladas cambiadas a mano: se guardan para que
+    /// lo que activas o desactivas siga así al volver a abrir la app.
+    fn archivo_marcas(&self) -> PathBuf {
+        self.ent.datos.join("carpetas-marcas.json")
+    }
+    fn guardar_marcas(&self) {
+        let marcas: Vec<String> = self.apagadas.lock().unwrap().iter().cloned().collect();
+        let _ = fs::create_dir_all(&self.ent.datos);
+        let _ = fs::write(self.archivo_marcas(), serde_json::to_vec(&marcas).unwrap_or_default());
+    }
     fn entradas(&self) -> Vec<fuentes::Entrada> {
         let carpetas = self.carpetas.lock().unwrap().clone();
         let apagadas = self.apagadas.lock().unwrap();
@@ -140,6 +150,39 @@ async fn alternar(app: AppHandle, familias: Vec<String>, activar: bool, desbloqu
             let mut apagadas = estado.apagadas.lock().unwrap();
             cambios::alternar(&estado.ent, &entradas, &cache, &familias, activar, desbloqueadas, &mut apagadas)
         };
+        estado.guardar_marcas();
+        let (familias, _) = estado.refrescar();
+        Ok(Salida { familias, resultado })
+    })
+    .await
+}
+
+/// Activa o desactiva todo lo que hay dentro de una carpeta vigilada (o de una
+/// de sus subcarpetas), subcarpetas incluidas.
+#[tauri::command]
+async fn alternar_carpeta(app: AppHandle, ruta: String, activar: bool) -> Result<Salida, String> {
+    fondo(move || {
+        let estado = app.state::<Estado>();
+        let dentro = format!("{}\\", fuentes::clave_ruta(Path::new(&ruta)).trim_end_matches('\\'));
+        let mut resultado = cambios::Resultado::default();
+        {
+            let mut apagadas = estado.apagadas.lock().unwrap();
+            for e in estado.entradas() {
+                if e.origen != Origen::Carpeta || e.activa == activar {
+                    continue;
+                }
+                let k = fuentes::clave_ruta(&e.ruta);
+                if !k.starts_with(&dentro) {
+                    continue;
+                }
+                // Igual que en cambios::alternar: se invierte la marca.
+                if !apagadas.remove(&k) {
+                    apagadas.insert(k);
+                }
+                resultado.cambiadas += 1;
+            }
+        }
+        estado.guardar_marcas();
         let (familias, _) = estado.refrescar();
         Ok(Salida { familias, resultado })
     })
@@ -153,6 +196,7 @@ async fn poner_carpetas_apagadas(app: AppHandle, valor: bool) -> Result<Salida, 
         let estado = app.state::<Estado>();
         estado.carpetas_apagadas.store(valor, std::sync::atomic::Ordering::Relaxed);
         estado.apagadas.lock().unwrap().clear();
+        estado.guardar_marcas();
         let (familias, _) = estado.refrescar();
         Ok(Salida { familias, resultado: Default::default() })
     })
@@ -642,6 +686,7 @@ pub fn run() {
             fuentes_guardadas,
             fuentes_actualizar,
             alternar,
+            alternar_carpeta,
             desinstalar,
             info_fuente,
             abrir_enlace_fuente,
@@ -706,7 +751,12 @@ pub fn run() {
                 cache: Mutex::new(cache),
                 carpetas: Mutex::new(carpetas),
                 cargadas: Mutex::default(),
-                apagadas: Mutex::default(),
+                apagadas: Mutex::new(
+                    fs::read(datos.join("carpetas-marcas.json"))
+                        .ok()
+                        .and_then(|b| serde_json::from_slice::<HashSet<String>>(&b).ok())
+                        .unwrap_or_default(),
+                ),
                 carpetas_apagadas: Default::default(),
                 vigilante: Mutex::default(),
             });

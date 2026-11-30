@@ -393,4 +393,9 @@ export default {
   "errR.admin": "couldn't finish with admin rights",
   "errR.web": "only web addresses can be opened",
   "categoria.aMano": "set by hand",
+  "car.desplegar": "show subfolders",
+  "car.plegar": "hide subfolders",
+  "car.activarTodo": "activate everything in this folder",
+  "car.desactivarTodo": "deactivate everything in this folder",
+  "car.parte": "{a} of {n} files active",
 };
