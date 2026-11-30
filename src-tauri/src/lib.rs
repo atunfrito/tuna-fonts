@@ -165,9 +165,12 @@ async fn alternar_carpeta(app: AppHandle, ruta: String, activar: bool) -> Result
         let estado = app.state::<Estado>();
         let dentro = format!("{}\\", fuentes::clave_ruta(Path::new(&ruta)).trim_end_matches('\\'));
         let mut resultado = cambios::Resultado::default();
+        // Las entradas antes de coger el cerrojo: `entradas()` también lo coge,
+        // y con el cerrojo ya cogido se quedaba esperando para siempre.
+        let entradas = estado.entradas();
         {
             let mut apagadas = estado.apagadas.lock().unwrap();
-            for e in estado.entradas() {
+            for e in entradas {
                 if e.origen != Origen::Carpeta || e.activa == activar {
                     continue;
                 }
