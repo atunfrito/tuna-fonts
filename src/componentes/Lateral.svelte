@@ -2,6 +2,7 @@
   import { SlidersHorizontal, Sun, Moon, Plus, ChevronRight } from "@lucide/svelte";
   import Segmentado from "./Segmentado.svelte";
   import Actualizacion from "./Actualizacion.svelte";
+  import Apoyo from "./Apoyo.svelte";
   import { temaActual, ponerTema, version } from "../lib/ajustes.svelte.js";
   import { arrastre } from "../lib/arrastre.svelte.js";
   import { t } from "../lib/i18n.svelte.js";
@@ -219,6 +220,7 @@
 
   <div class="pie">
     <Actualizacion />
+    <Apoyo />
     <span class="nota num">{pie}</span>
     <div class="fila">
       <button type="button" class="ajustes" onclick={onajustes}>

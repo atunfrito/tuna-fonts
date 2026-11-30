@@ -411,4 +411,7 @@ export default {
   "sub.humanistaPista": "traços com toque caligráfico (Gill Sans, Segoe UI, Calibri)",
   "sub.geometricaPista": "feitas de círculos e retas (Futura, Century Gothic)",
   "sub.redondeadaPista": "com as pontas arredondadas (Nunito, Arial Rounded)",
+  "apoyo.titulo": "está sendo útil?",
+  "apoyo.texto": "o tuna-fonts é gratuito e vai continuar assim. se ele te poupa tempo, um café ajuda a mantê-lo crescendo.",
+  "apoyo.boton": "apoiar",
 };

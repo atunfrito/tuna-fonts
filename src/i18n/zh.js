@@ -425,4 +425,7 @@ export default {
   "sub.humanistaPista": "笔画带有书法感（Gill Sans、Segoe UI、Calibri）",
   "sub.geometricaPista": "由圆和直线构成（Futura、Century Gothic）",
   "sub.redondeadaPista": "笔画末端为圆形（Nunito、Arial Rounded）",
+  "apoyo.titulo": "觉得好用吗？",
+  "apoyo.texto": "tuna-fonts 免费，并将一直免费。如果它帮你节省了时间，请我喝杯咖啡，支持它继续成长。",
+  "apoyo.boton": "支持",
 };

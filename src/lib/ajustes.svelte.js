@@ -35,6 +35,9 @@ const POR_DEFECTO = {
   carpetasApagadas: false,
   // Carpetas vigiladas desplegadas en la barra lateral (ruta -> true).
   carpetasAbiertas: {},
+  // Cuándo se abrió por primera vez (ms) y si ya salió el aviso de Ko-fi (ver Apoyo.svelte).
+  primerUso: 0,
+  apoyoVisto: false,
   // Secciones de la barra lateral plegadas (col, car, cat, ras -> true).
   gruposPlegados: {},
   // Secciones de la barra lateral que se pueden quitar del todo.

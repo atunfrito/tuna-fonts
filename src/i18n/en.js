@@ -422,4 +422,7 @@ export default {
   "sub.humanistaPista": "strokes with a calligraphic feel (Gill Sans, Segoe UI, Calibri)",
   "sub.geometricaPista": "built from circles and lines (Futura, Century Gothic)",
   "sub.redondeadaPista": "with rounded ends (Nunito, Arial Rounded)",
+  "apoyo.titulo": "finding it useful?",
+  "apoyo.texto": "tuna-fonts is free and will stay that way. if it saves you time, a coffee helps keep it growing.",
+  "apoyo.boton": "support",
 };
