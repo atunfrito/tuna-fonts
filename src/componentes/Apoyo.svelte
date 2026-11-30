@@ -2,7 +2,7 @@
   // Una sola vez, cuando ya llevas dos semanas usando la app: si te está siendo
   // útil, un café ayuda. No vuelve a salir, lo cierres o no (está también en
   // «acerca de»). Abajo en la barra lateral, como el aviso de versión nueva.
-  // La taza y el botón oscuro son los de Ko-fi, igual que en «acerca de».
+  // El botón es el de Ko-fi (oscuro y con su taza), igual que en «acerca de».
   import tazaKofi from "../assets/kofi.svg?inline";
   import { ajustes } from "../lib/ajustes.svelte.js";
   import { nueva } from "../lib/actualizador.svelte.js";
@@ -26,7 +26,6 @@
 
 {#if ver}
   <div class="apoyo" role="status">
-    <img class="logo" src={tazaKofi} width="22" height="18" alt="" draggable="false" />
     <div class="txt">
       <b>{t("apoyo.titulo")}</b>
       <span>{t("apoyo.texto")}</span>
@@ -44,7 +43,7 @@
 <style>
   .apoyo {
     display: grid;
-    grid-template-columns: 22px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding: 10px;
     border-radius: 10px;
@@ -52,7 +51,6 @@
     box-shadow: 0 0 0 1px var(--line2);
     animation: tf-up 0.25s ease-out;
   }
-  .logo { display: block; margin-top: 1px; }
   .txt { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-small); line-height: 1.35; }
   .txt b { font-weight: 600; }
   .txt span { color: var(--ink2); }
