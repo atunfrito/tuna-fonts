@@ -144,7 +144,7 @@
     avisar("ok", t("ok.atajosRestaurados"), "");
   }
 
-  const novedades = $derived([t("nov.29"), t("nov.30"), t("nov.31"), t("nov.32")]);
+  const novedades = $derived([t("nov.33"), t("nov.34"), t("nov.35"), t("nov.36")]);
 </script>
 
 <svelte:window onkeydowncapture={tecla} />
