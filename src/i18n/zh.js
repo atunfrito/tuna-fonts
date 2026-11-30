@@ -401,4 +401,12 @@ export default {
   "car.activarTodo": "启用此文件夹中的全部字体",
   "car.desactivarTodo": "停用此文件夹中的全部字体",
   "car.parte": "{n} 个文件中有 {a} 个已启用",
+  "lat.plegar": "收起",
+  "lat.desplegar": "展开",
+  "aj.verCategorias": "侧边栏中的分类",
+  "aj.verCategoriasHint": "无衬线、衬线、手写……；不用的话可以隐藏",
+  "aj.verRasgos": "侧边栏中的 opentype 功能",
+  "aj.verRasgosHint": "小型大写、连字、数字……；不用的话可以隐藏",
+  "aj.mostrar": "显示",
+  "aj.ocultar": "隐藏",
 };

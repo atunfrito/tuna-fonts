@@ -8,8 +8,8 @@
 
   // seccion: instaladas | descubrir | favoritas | col:<id> | car:<ruta>
   let {
-    seccion, cat, cuentas, catCuentas, rasgo = null, rasgoCuentas = {}, colecciones, carpetas, abiertas = {}, pie, renombrando = $bindable(),
-    onseccion, oncat, onrasgo, onnueva, onrenombrar, onanadirCarpeta, onabrir, onalternarCarpeta, onajustes, onacerca,
+    seccion, cat, cuentas, catCuentas, rasgo = null, rasgoCuentas = {}, colecciones, carpetas, abiertas = {}, plegados = {}, verCategorias = true, verRasgos = true, pie, renombrando = $bindable(),
+    onseccion, oncat, onrasgo, onnueva, onrenombrar, onanadirCarpeta, onabrir, onalternarCarpeta, onplegar, onajustes, onacerca,
   } = $props();
 
   const CATEGORIAS = ["sans", "serif", "script", "display", "mono", "otros"];
@@ -41,6 +41,7 @@
     if (creando && campoNuevo) campoNuevo.focus();
   });
   function empezarNueva() {
+    if (plegados.col) onplegar("col");
     nombreNuevo = "";
     creando = true;
   }
@@ -106,9 +107,16 @@
   {/if}
 {/snippet}
 
-{#snippet cabecera(texto, titulo, alPulsar)}
+<!-- Título de sección que pliega y despliega lo de debajo (se recuerda). -->
+{#snippet plegable(grupo, texto)}
+  <button type="button" class="plegar" class:plegado={plegados[grupo]} aria-expanded={!plegados[grupo]} title={plegados[grupo] ? t("lat.desplegar") : t("lat.plegar")} onclick={() => onplegar(grupo)}>
+    <span>{texto}</span><ChevronRight size={11} strokeWidth={2.4} />
+  </button>
+{/snippet}
+
+{#snippet cabecera(grupo, texto, titulo, alPulsar)}
   <div class="titulo con-mas">
-    <span>{texto}</span>
+    {@render plegable(grupo, texto)}
     <button type="button" class="mas" onclick={alPulsar} title={titulo} aria-label={titulo}>
       <Plus size={13} strokeWidth={2} />
     </button>
@@ -133,8 +141,8 @@
     </div>
 
     <div class="grupo">
-      {@render cabecera(t("grupo.colecciones"), t("col.nueva"), empezarNueva)}
-      {#each colecciones as c (c.id)}
+      {@render cabecera("col", t("grupo.colecciones"), t("col.nueva"), empezarNueva)}
+      {#each plegados.col ? [] : colecciones as c (c.id)}
         {#if renombrando === c.id}
           <input
             class="renombrar"
@@ -172,27 +180,27 @@
     </div>
 
     <div class="grupo">
-      {@render cabecera(t("grupo.carpetas"), t("car.anadir"), onanadirCarpeta)}
-      {#each carpetas as c (c.ruta)}
+      {@render cabecera("car", t("grupo.carpetas"), t("car.anadir"), onanadirCarpeta)}
+      {#each plegados.car ? [] : carpetas as c (c.ruta)}
         {@render carpetaNodo(c)}
       {/each}
     </div>
 
     <!-- Solo las categorías con alguna fuente (y la elegida, aunque se quede vacía, para poder quitarla). -->
-    {#if categoriasVisibles.length}
+    {#if verCategorias && categoriasVisibles.length}
       <div class="grupo">
-        <span class="titulo">{t("grupo.categorias")}</span>
-        {#each categoriasVisibles as c (c)}
+        <div class="titulo">{@render plegable("cat", t("grupo.categorias"))}</div>
+        {#each plegados.cat ? [] : categoriasVisibles as c (c)}
           {@render item(t("cat." + c), cat === c, () => oncat(cat === c ? null : c), catCuentas[c] ?? 0)}
         {/each}
       </div>
     {/if}
 
     <!-- Funciones OpenType que traen las fuentes (no en Descubrir: el catálogo no las dice). -->
-    {#if rasgosVisibles.length}
+    {#if verRasgos && rasgosVisibles.length}
       <div class="grupo">
-        <span class="titulo">{t("grupo.rasgos")}</span>
-        {#each rasgosVisibles as r (r)}
+        <div class="titulo">{@render plegable("ras", t("grupo.rasgos"))}</div>
+        {#each plegados.ras ? [] : rasgosVisibles as r (r)}
           {@render item(t("ras." + r), rasgo === r, () => onrasgo(rasgo === r ? null : r), rasgoCuentas[r] ?? 0, { titulo: t("ras." + r + "Pista") })}
         {/each}
       </div>
@@ -271,6 +279,18 @@
   .mas:hover { background: var(--hov); color: var(--ink); }
   .texto { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 1px; }
   .cuenta { margin-left: auto; font-size: var(--fs-small); color: var(--ink3); }
+  /* Títulos de sección que se pliegan: la flecha solo se ve al pasar o si está plegada */
+  .plegar {
+    display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent;
+    font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer;
+    transition: color 0.15s;
+  }
+  .plegar :global(svg) { display: block; opacity: 0; transform: rotate(90deg); transition: opacity 0.15s, transform 0.2s cubic-bezier(0.3, 1.3, 0.5, 1); }
+  .plegar:hover { color: var(--ink2); }
+  .plegar:hover :global(svg), .plegar:focus-visible :global(svg), .plegar.plegado :global(svg) { opacity: 1; }
+  .plegar.plegado :global(svg) { transform: none; }
+  .grupo:has(.plegado) { gap: 0; }
+
   /* Árbol de carpetas vigiladas */
   .nodo {
     display: flex;

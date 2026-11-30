@@ -398,4 +398,12 @@ export default {
   "car.activarTodo": "activate everything in this folder",
   "car.desactivarTodo": "deactivate everything in this folder",
   "car.parte": "{a} of {n} files active",
+  "lat.plegar": "collapse",
+  "lat.desplegar": "expand",
+  "aj.verCategorias": "categories in the sidebar",
+  "aj.verCategoriasHint": "sans, serif, script…; hide them if you don't use them",
+  "aj.verRasgos": "opentype features in the sidebar",
+  "aj.verRasgosHint": "small caps, ligatures, figures…; hide them if you don't use them",
+  "aj.mostrar": "show",
+  "aj.ocultar": "hide",
 };

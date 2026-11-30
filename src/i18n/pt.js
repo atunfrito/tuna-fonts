@@ -387,4 +387,12 @@ export default {
   "car.activarTodo": "ativar tudo desta pasta",
   "car.desactivarTodo": "desativar tudo desta pasta",
   "car.parte": "{a} de {n} arquivos ativos",
+  "lat.plegar": "recolher",
+  "lat.desplegar": "expandir",
+  "aj.verCategorias": "categorias na barra lateral",
+  "aj.verCategoriasHint": "sans, serif, manuscrita…; se não usa, oculte",
+  "aj.verRasgos": "recursos opentype na barra lateral",
+  "aj.verRasgosHint": "versaletes, ligaduras, números…; se não usa, oculte",
+  "aj.mostrar": "mostrar",
+  "aj.ocultar": "ocultar",
 };

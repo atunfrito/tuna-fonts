@@ -399,4 +399,12 @@ export default {
   "car.activarTodo": "activar todo lo de esta carpeta",
   "car.desactivarTodo": "desactivar todo lo de esta carpeta",
   "car.parte": "{a} de {n} archivos activos",
+  "lat.plegar": "plegar",
+  "lat.desplegar": "desplegar",
+  "aj.verCategorias": "categorías en la barra lateral",
+  "aj.verCategoriasHint": "sans, serif, manuscrita…; si no las usas, quítalas",
+  "aj.verRasgos": "funciones opentype en la barra lateral",
+  "aj.verRasgosHint": "versalitas, ligaduras, cifras…; si no las usas, quítalas",
+  "aj.mostrar": "mostrar",
+  "aj.ocultar": "ocultar",
 };

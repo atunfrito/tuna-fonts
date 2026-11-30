@@ -241,6 +241,12 @@
     else a[ruta] = true;
     ajustes.carpetasAbiertas = a;
   }
+  // Si se quita de la barra lateral una sección con un filtro puesto, el filtro
+  // se quita también: si no, la lista seguiría filtrada sin que se viera por qué.
+  $effect(() => {
+    if (!ajustes.verCategorias && cat) cat = null;
+    if (!ajustes.verRasgos && rasgo) rasgo = null;
+  });
   // El punto de cada carpeta: si está todo activo lo desactiva; si no, lo activa todo.
   async function alternarRama(n) {
     if (fuentes.ocupado || !n.total) return;
@@ -639,6 +645,15 @@
     colecciones={biblioteca.colecciones}
     carpetas={arbolCarpetas}
     abiertas={ajustes.carpetasAbiertas}
+    plegados={ajustes.gruposPlegados}
+    verCategorias={ajustes.verCategorias}
+    verRasgos={ajustes.verRasgos}
+    onplegar={(g) => {
+      const p = { ...ajustes.gruposPlegados };
+      if (p[g]) delete p[g];
+      else p[g] = true;
+      ajustes.gruposPlegados = p;
+    }}
     onabrir={abrirCarpeta}
     onalternarCarpeta={alternarRama}
     pie={t("activas", { n: activasN, total: instaladas.length })}

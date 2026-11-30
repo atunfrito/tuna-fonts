@@ -35,6 +35,11 @@ const POR_DEFECTO = {
   carpetasApagadas: false,
   // Carpetas vigiladas desplegadas en la barra lateral (ruta -> true).
   carpetasAbiertas: {},
+  // Secciones de la barra lateral plegadas (col, car, cat, ras -> true).
+  gruposPlegados: {},
+  // Secciones de la barra lateral que se pueden quitar del todo.
+  verCategorias: true,
+  verRasgos: true,
   // Zoom de toda la interfaz (1 = 100 %).
   escala: 1,
   // familia -> categoría elegida a mano (gana a la automática).
