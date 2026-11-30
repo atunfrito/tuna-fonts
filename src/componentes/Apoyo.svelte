@@ -2,7 +2,8 @@
   // Una sola vez, cuando ya llevas dos semanas usando la app: si te está siendo
   // útil, un café ayuda. No vuelve a salir, lo cierres o no (está también en
   // «acerca de»). Abajo en la barra lateral, como el aviso de versión nueva.
-  import { Coffee } from "@lucide/svelte";
+  // La taza y el botón oscuro son los de Ko-fi, igual que en «acerca de».
+  import tazaKofi from "../assets/kofi.svg?inline";
   import { ajustes } from "../lib/ajustes.svelte.js";
   import { nueva } from "../lib/actualizador.svelte.js";
   import { t } from "../lib/i18n.svelte.js";
@@ -25,14 +26,17 @@
 
 {#if ver}
   <div class="apoyo" role="status">
-    <span class="ico"><Coffee size={14} strokeWidth={2} /></span>
+    <img class="logo" src={tazaKofi} width="22" height="18" alt="" draggable="false" />
     <div class="txt">
       <b>{t("apoyo.titulo")}</b>
       <span>{t("apoyo.texto")}</span>
     </div>
     <div class="botones">
       <button type="button" class="no" onclick={() => (toca = false)}>{t("act.ahoraNo")}</button>
-      <button type="button" class="si" onclick={cafe}>{t("apoyo.boton")}</button>
+      <button type="button" class="kofi" onclick={cafe}>
+        <img src={tazaKofi} width="17" height="14" alt="" draggable="false" />
+        {t("apoyo.boton")}
+      </button>
     </div>
   </div>
 {/if}
@@ -40,7 +44,7 @@
 <style>
   .apoyo {
     display: grid;
-    grid-template-columns: 18px minmax(0, 1fr);
+    grid-template-columns: 22px minmax(0, 1fr);
     gap: 8px;
     padding: 10px;
     border-radius: 10px;
@@ -48,13 +52,17 @@
     box-shadow: 0 0 0 1px var(--line2);
     animation: tf-up 0.25s ease-out;
   }
-  .ico { color: var(--red); display: flex; padding-top: 1px; }
+  .logo { display: block; margin-top: 1px; }
   .txt { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-small); line-height: 1.35; }
   .txt b { font-weight: 600; }
   .txt span { color: var(--ink2); }
   .botones { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 4px; }
-  button { white-space: nowrap; height: 24px; padding: 0 10px; border-radius: 999px; border: 0; font: 600 var(--fs-small) var(--sans); transition: background-color 0.15s, color 0.15s; }
+  button { white-space: nowrap; height: 26px; padding: 0 10px; border-radius: 999px; border: 0; font: 600 var(--fs-small) var(--sans); transition: background-color 0.15s, color 0.15s, opacity 0.15s; }
   .no { background: transparent; color: var(--ink2); }
   .no:hover { background: var(--hov); color: var(--ink); }
-  .si { background: var(--ink); color: var(--win); }
+  /* El botón de Ko-fi: oscuro con su taza (claro en el tema oscuro), como en «acerca de». */
+  .kofi { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 8px; background: #202020; color: #fff; }
+  .kofi img { display: block; }
+  .kofi:hover { opacity: 0.88; }
+  :global([data-theme="dark"]) .kofi { background: #f2eee6; color: #202020; }
 </style>
