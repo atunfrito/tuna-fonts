@@ -7,7 +7,7 @@
 **A font manager for Windows 10 and 11.**
 Your fonts, tidy and at hand. No accounts, no ads, nothing sent anywhere.
 
-[Website](https://atunfrito.es/tuna-fonts/) · [English](#what-it-does) · [Español](#en-español)
+[Website](https://atunfrito.es/tuna-fonts/) · [Video](https://youtu.be/MLACCeTwcZY) · [English](#what-it-does) · [Español](#en-español)
 
 </div>
 
@@ -156,6 +156,10 @@ Want tuna-fonts in your language? [Open an issue](https://github.com/atunfrito/t
 **Gestor de fuentes para Windows 10 y 11.** Tus fuentes, ordenadas y a mano. Sin cuentas, sin anuncios y sin enviar nada a ningún sitio.
 
 Web: [atunfrito.es/tuna-fonts](https://atunfrito.es/tuna-fonts/es/)
+
+**El vídeo:** cómo lo hice, qué hace y lo que salió mal por el camino (3:44).
+
+<a href="https://youtu.be/MLACCeTwcZY"><img src="docs/video.jpg" width="560" alt="Vídeo en YouTube: «Hice mi primera app con IA… y ya tiene más de mil descargas»"></a>
 
 - **Todas tus fuentes**, agrupadas por familia, en lista o cuadrícula, con tu propio texto de prueba y al tamaño que quieras.
 - **Activar y desactivar sin borrar.** Una fuente desactivada deja de salir en tus programas, pero se queda guardada en tuna-fonts y vuelve con un clic. Mayús+clic selecciona un tramo entero.
