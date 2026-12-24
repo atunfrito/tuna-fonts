@@ -93,6 +93,8 @@ Every release from 0.2.0 on is built by GitHub Actions straight from the tagged 
 **Found a bug?** [Open an issue](https://github.com/atunfrito/tuna-fonts/issues/new/choose) — English or Spanish.
 **Like it?** tuna-fonts is free and will stay that way. If it saves you time, you can [buy me a coffee on Ko-fi](https://ko-fi.com/atunfrito). No money to spare? A star on GitHub helps more people find it.
 
+**From the same author:** [tuna-pdf](https://github.com/atunfrito/tuna-pdf), a free PDF editor for Windows with the same look.
+
 Thanks to everyone who has bought a coffee: **Manuel Pedrozo**.
 
 ### Build it yourself
@@ -187,6 +189,8 @@ Para instalarla, baja `tuna-fonts_x.y.z_x64-setup.exe` de la [última versión](
 Lo único que sale a internet: Google Fonts cuando usas Descubrir, y una consulta a GitHub al abrir para ver si hay versión nueva (se desactiva en ajustes). Para enterarte de cada versión: *Watch → Custom → Releases*. ¿Algún fallo? [Abre un aviso](https://github.com/atunfrito/tuna-fonts/issues/new/choose), en español o en inglés. Y si te ahorra tiempo, puedes [invitarme a un café en Ko-fi](https://ko-fi.com/atunfrito); la app es y seguirá siendo gratis. ¿Sin un euro? Una estrella en GitHub también ayuda a que la encuentre más gente.
 
 Gracias a quienes me habéis invitado a un café: **Manuel Pedrozo**.
+
+**Del mismo autor:** [tuna-pdf](https://github.com/atunfrito/tuna-pdf), un editor de PDF gratis para Windows con el mismo estilo.
 
 Para compilarla tú hace falta Node 22+, Rust y WebView2:
 
