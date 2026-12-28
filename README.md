@@ -11,6 +11,10 @@ Your fonts, tidy and at hand. No accounts, no ads, nothing sent anywhere.
 
 <sub>Free and open source. If you like it, a star on GitHub helps more people find it. · Gratis y de código abierto. Si te gusta, una estrella en GitHub ayuda a que la encuentre más gente.</sub>
 
+**Happy holidays!** tuna-fonts isn't two months old yet, and you've already translated it, fixed it and helped decide what comes next. Thank you, and have a great 2027.
+<br>
+**¡Felices fiestas!** tuna-fonts no tiene ni dos meses y ya la habéis traducido, arreglado y ayudado a decidir lo que viene. Gracias, y feliz 2027.
+
 </div>
 
 <picture>
@@ -27,7 +31,7 @@ Your fonts, tidy and at hand. No accounts, no ads, nothing sent anywhere.
 - **Discover** the whole Google Fonts catalog (about 1,900 families) and install any of them in one click. Double-click one to see it big, with every style, before installing.
 - **Favorites and collections** to keep the fonts for each project together, and a selection bar to act on many at once. Export and import them to move your library to another PC. Favorites work as a wishlist too: heart a Google font in Discover and it waits in your favorites, not installed, until you want it.
 - **Specimen** with the real character map of the font (click a glyph to copy it), its OpenType features with live examples, the scripts it covers, duplicate styles, and what the file says about itself: designer, foundry, version, license. **Compare** 2 to 4 fonts side by side.
-- **Filter by OpenType features**: small caps, oldstyle and tabular figures, ligatures, swashes, stylistic sets, fractions.
+- **Filter by OpenType features**: small caps, oldstyle and tabular figures, ligatures, swashes, stylistic sets, fractions. In grid view, each card shows how many characters the font has, and its **OT** button lists its features written with the font itself.
 - **Watched folders**: point it at a folder and its fonts are available while the app is open, without installing them. They can start deactivated, so a big library doesn't flood your font menus. Closing the window keeps it in the tray, so they stay available, and it can start with Windows (off by default).
 - **Categories** worked out from the font itself: sans serif, serif, script, display, monospace and other scripts. Wrong one? Change it by hand.
 - **Ctrl + mouse wheel** changes the preview size anywhere in the list.
@@ -83,7 +87,7 @@ Download `tuna-fonts_x.y.z_x64-setup.exe` from the [latest release](https://gith
 
 Coming from 0.1.0 (which installed in `%LOCALAPPDATA%\tuna-fonts`)? Just run the new installer: it removes the old copy and keeps all your data — settings, favorites, collections, shortcuts, watched folders and your deactivated fonts.
 
-There's also a portable `.zip`: unzip it and run `tuna-fonts.exe`. Fresh portable copies keep their settings and data in a `tuna-fonts-data` folder next to the executable (falling back to `%APPDATA%` if that folder isn't writable, or if you already have existing data there). It tells you when there's a new version, and doesn't update itself.
+There's also a portable `.zip`: unzip it and run `tuna-fonts.exe`. Fresh portable copies keep their settings and data in a `tuna-fonts-data` folder next to the executable (falling back to `%APPDATA%` if that folder isn't writable, or if you already have existing data there). Watched folders inside the program's own folder keep working when a USB drive changes letter. It tells you when there's a new version, and doesn't update itself.
 
 The installer isn't code-signed, so Windows SmartScreen may warn you the first time: click **More info → Run anyway**.
 
@@ -174,7 +178,7 @@ Web: [atunfrito.es/tuna-fonts](https://atunfrito.es/tuna-fonts/es/)
 - **Descubrir**: el catálogo entero de Google Fonts, con instalación en un clic. Doble clic en una para verla en grande, con todos sus estilos, antes de instalarla.
 - **Favoritas y colecciones** para tener juntas las fuentes de cada proyecto, y una barra de selección para hacer cosas con varias a la vez. Se exportan e importan para llevar tu biblioteca a otro PC.
 - **Espécimen** con el mapa de caracteres real (clic en un carácter para copiarlo), sus funciones OpenType con ejemplos, los alfabetos que cubre, los estilos duplicados y lo que dice el archivo de sí mismo: diseñador, fabricante, versión, licencia. **Comparar** de 2 a 4 fuentes.
-- **Filtrar por funciones OpenType**: versalitas, números antiguos y tabulares, ligaduras, florituras, conjuntos estilísticos, fracciones.
+- **Filtrar por funciones OpenType**: versalitas, números antiguos y tabulares, ligaduras, florituras, conjuntos estilísticos, fracciones. En cuadrícula, cada tarjeta dice cuántos caracteres tiene la fuente y su botón **OT** enseña sus funciones escritas con la propia fuente.
 - **Carpetas vigiladas**: sus fuentes están disponibles mientras la app está abierta, sin instalarlas. Pueden empezar desactivadas, para que una biblioteca grande no llene los menús de fuentes. Al cerrar la ventana se queda en la bandeja, así que siguen disponibles, y puede arrancar con Windows (apagado por defecto).
 - Favoritas también como lista de deseos: el corazón en Descubrir la guarda en favoritas sin instalarla.
 - Control + rueda del ratón cambia el tamaño de las muestras.

@@ -1,12 +1,13 @@
 <script>
-  // Una tarjeta de la cuadrícula: "Aa" grande y el nombre debajo.
+  // Una tarjeta de la cuadrícula: "Aa" grande y el nombre debajo. Arriba, cuántos
+  // caracteres tiene y el botón «OT» con sus funciones OpenType (si tiene alguna).
   import Interruptor from "./Interruptor.svelte";
   import Corazon from "./Corazon.svelte";
-  import { t } from "../lib/i18n.svelte.js";
+  import { t, locale } from "../lib/i18n.svelte.js";
   import { estilosActivos } from "../lib/fuentes.svelte.js";
   import { encajar } from "../lib/encajar.js";
 
-  let { f, estilo, sel, fav, bloqueada, motivo, onsel, onabrir, onalternar, onfav, onarrastre, oncontexto } = $props();
+  let { f, estilo, sel, fav, bloqueada, motivo, onsel, onabrir, onalternar, onfav, onarrastre, oncontexto, onot } = $props();
   const parte = $derived(estilosActivos(f));
   const on = $derived(f.activa || bloqueada);
   const aa = $derived(f.categoria === "otros" ? "あ" : "Aa");
@@ -14,6 +15,17 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="tarjeta" class:sel onclick={onsel} ondblclick={onabrir} onpointerdown={onarrastre} oncontextmenu={oncontexto} data-familia={f.nombre}>
+  {#if f.caracteres}<span class="cuantos num" title={t("tarjeta.caracteres", { n: f.caracteres.toLocaleString(locale()) })}>{f.caracteres.toLocaleString(locale())}</span>{/if}
+  {#if f.rasgos?.length}
+    <button
+      type="button"
+      class="ot"
+      title={t("tarjeta.ot")}
+      aria-label={t("tarjeta.ot")}
+      onpointerdown={(e) => e.stopPropagation()}
+      ondblclick={(e) => e.stopPropagation()}
+      onclick={(e) => (e.stopPropagation(), onot(e.currentTarget.getBoundingClientRect()))}>OT</button>
+  {/if}
   <div
     class="aa"
     class:off={!on}
@@ -42,6 +54,7 @@
 
 <style>
   .tarjeta {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -65,6 +78,9 @@
   }
   .aa span { display: block; line-height: 1; }
   .aa.off { color: var(--off); }
+  .cuantos { position: absolute; top: 9px; left: 12px; z-index: 1; font-size: var(--fs-meta); line-height: 16px; color: var(--ink3); }
+  .ot { position: absolute; top: 8px; right: 8px; z-index: 1; height: 18px; padding: 0 7px; border: 0; border-radius: 999px; background: var(--chip); color: var(--ink2); font: 600 var(--fs-meta) var(--sans); letter-spacing: 0.04em; transition: background-color 0.15s, color 0.15s; }
+  .ot:hover { background: var(--ink); color: var(--win); }
   .pie { display: flex; align-items: center; gap: 8px; }
   .nombre { flex: 1; min-width: 0; font-size: var(--fs-body); font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .corazon {

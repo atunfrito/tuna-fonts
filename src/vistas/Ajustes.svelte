@@ -1,5 +1,7 @@
 <script>
   // Modal de ajustes con tres pestañas: ajustes · atajos · acerca de.
+  import Logo from "../componentes/Logo.svelte";
+  import { enFiestas } from "../lib/fiestas.js";
   import { SlidersHorizontal, Keyboard, Info, X, ArrowUpRight } from "@lucide/svelte";
   import Segmentado from "../componentes/Segmentado.svelte";
   import SelectorFuente from "../componentes/SelectorFuente.svelte";
@@ -187,7 +189,7 @@
     avisar("ok", t("ok.atajosRestaurados"), "");
   }
 
-  const novedades = $derived([t("nov.41"), t("nov.42"), t("nov.43"), t("nov.44")]);
+  const novedades = $derived([t("nov.45"), t("nov.46"), t("nov.47"), t("nov.48")]);
 </script>
 
 <svelte:window onkeydowncapture={tecla} />
@@ -332,8 +334,8 @@
           <button type="button" class="boton suelto" onclick={resetear}>{t("atajos.reset")}</button>
         {/if}
       {:else}
-        <div class="acerca">
-          <img src="/icon.svg" width="64" height="64" alt="" draggable="false" />
+        <div class="acerca" class:gorro={enFiestas()}>
+          <Logo tam={64} />
           <div class="nombre">
             <span class="marca grande">tuna-fonts<i>.</i></span>
             <span class="ver">{t("version", { v: version })}</span>
@@ -366,7 +368,10 @@
         <div class="enlaces">
           <div class="enlace">
             <span class="l">{t("acerca.masTuna")}</span>
-            <button type="button" class="link" onclick={() => abrirWeb("tuna-dlp")}>tuna-dlp<ArrowUpRight size={12} strokeWidth={2} /></button>
+            <span class="apps">
+              <button type="button" class="link" onclick={() => abrirWeb("tuna-pdf")}>tuna-pdf<ArrowUpRight size={12} strokeWidth={2} /></button>
+              <button type="button" class="link" onclick={() => abrirWeb("tuna-dlp")}>tuna-dlp<ArrowUpRight size={12} strokeWidth={2} /></button>
+            </span>
           </div>
           <div class="enlace">
             <span class="l">{t("acerca.fallo")}</span>
@@ -374,7 +379,7 @@
           </div>
         </div>
         <div class="firma">
-          <span class="marca cueva">{t("madeIn")}</span>
+          <span class="marca cueva">{t(enFiestas() ? "felicesFiestas" : "madeIn")}</span>
           <span class="copy">© 2026 atunfrito · MIT</span>
         </div>
       {/if}
@@ -516,6 +521,8 @@
     justify-content: center;
   }
   .acerca { display: flex; align-items: center; gap: 16px; }
+  /* Sitio para el gorro de Navidad, que sobresale por arriba. */
+  .acerca.gorro { padding-top: 22px; }
   .acerca img { display: block; }
   .nombre { display: flex; flex-direction: column; gap: 4px; }
   .grande { font-size: 32px; }
@@ -561,6 +568,7 @@
   :global([data-theme="dark"]) .kofi { background: #f2eee6; color: #202020; }
   .enlaces { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
   .enlace { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--fs-small); color: var(--ink2); }
+  .apps { display: flex; gap: 14px; }
   .link { display: inline-flex; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent; color: var(--ink); font: 600 var(--fs-small) var(--sans); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
   .link:hover { text-decoration-color: var(--ink); }
   .firma { flex: none; margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; }

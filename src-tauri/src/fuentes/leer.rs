@@ -41,6 +41,9 @@ pub struct Cara {
     /// tiene, media fila sale con la fuente de reserva.
     #[serde(default)]
     pub muestra: String,
+    /// Cuántos caracteres tiene (tabla cmap), con las mismas reglas que `caracteres`.
+    #[serde(default)]
+    pub caracteres: u32,
 }
 
 /// Las funciones OpenType (tabla GSUB) por las que se puede filtrar. Los
@@ -268,6 +271,7 @@ pub fn caras(ruta: &Path) -> Result<Vec<Cara>, String> {
         let familia_win = nombre(&name, 1).unwrap_or_else(|| sin_extension(ruta));
         let familia = nombre(&name, 16).unwrap_or_else(|| familia_win.clone());
         let muestra = muestra_de(t[3].as_deref(), os2, &familia).to_string();
+        let caracteres = t[3].as_deref().map_or(0, |c| puntos(c).len() as u32);
         let estilo = nombre(&name, 17).or_else(|| nombre(&name, 2)).unwrap_or_else(|| "Regular".into());
         let completo = nombre(&name, 4).unwrap_or_else(|| format!("{familia} {estilo}"));
 
@@ -290,7 +294,7 @@ pub fn caras(ruta: &Path) -> Result<Vec<Cara>, String> {
         }
         let cat = categoria::clasificar(&d);
         let subcategoria = categoria::subclasificar(&d, cat).into();
-        fuera.push(Cara { familia, familia_win, estilo, completo, peso, cursiva, categoria: cat.into(), subcategoria, rasgos: rasgos.clone(), muestra });
+        fuera.push(Cara { familia, familia_win, estilo, completo, peso, cursiva, categoria: cat.into(), subcategoria, rasgos: rasgos.clone(), muestra, caracteres });
     }
     if fuera.is_empty() {
         return Err("el archivo no trae ninguna fuente".into());
@@ -304,8 +308,40 @@ pub fn caracteres(ruta: &Path, tope: usize) -> Result<Vec<u32>, String> {
     let mut f = File::open(ruta).map_err(|e| e.to_string())?;
     let inicio = *inicios(&mut f)?.first().ok_or("vacío")?;
     let t = tablas(&mut f, inicio, &[b"cmap"])?;
-    let cmap = t[0].as_deref().and_then(ttf_parser::cmap::Table::parse).ok_or("sin tabla cmap")?;
-    let mut set = std::collections::BTreeSet::new();
+    let mut v = puntos(t[0].as_deref().ok_or("sin tabla cmap")?);
+    v.truncate(tope);
+    Ok(v)
+}
+
+/// Más caracteres de los que caben en Unicode varias veces: la tabla está rota
+/// (o hecha a mala idea) y recorrerla dejaría la lectura colgada.
+const TOPE_PUNTOS: u64 = 4 * 0x11_0000;
+
+/// ¿Se puede recorrer esta tabla cmap sin eternizarse? Los formatos 12 y 13
+/// guardan tramos «del 5 al 4.000 millones» y un archivo dañado puede traerlos.
+fn cmap_razonable(cmap: &[u8]) -> bool {
+    let mut total = 0u64;
+    for i in 0..be16(cmap, 2).unwrap_or(0) as usize {
+        let Some(sub) = be32(cmap, 4 + i * 8 + 4).map(|o| o as usize) else { break };
+        if !matches!(be16(cmap, sub), Some(12 | 13)) {
+            continue;
+        }
+        for g in 0..be32(cmap, sub + 12).unwrap_or(0) as usize {
+            let (Some(a), Some(b)) = (be32(cmap, sub + 16 + g * 12), be32(cmap, sub + 20 + g * 12)) else { break };
+            total += (b as u64 + 1).saturating_sub(a as u64);
+            if total > TOPE_PUNTOS {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+/// Los caracteres de una tabla cmap, en orden y sin repetir: ni controles, ni
+/// espacios, ni zona privada (salvo en las fuentes de símbolos, que solo tienen eso).
+fn puntos(datos: &[u8]) -> Vec<u32> {
+    let Some(cmap) = Some(datos).filter(|d| cmap_razonable(d)).and_then(ttf_parser::cmap::Table::parse) else { return vec![] };
+    let mut v = Vec::new();
     for sub in cmap.subtables {
         if !sub.is_unicode() {
             continue;
@@ -313,27 +349,57 @@ pub fn caracteres(ruta: &Path, tope: usize) -> Result<Vec<u32>, String> {
         sub.codepoints(|c| {
             if let Some(ch) = char::from_u32(c) {
                 if !ch.is_control() && !ch.is_whitespace() && !(0xE000..=0xF8FF).contains(&c) {
-                    set.insert(c);
+                    v.push(c);
                 }
             }
         });
     }
     // Fuentes de símbolos (Wingdings y compañía): solo cmap de símbolo, en la zona privada.
-    if set.is_empty() {
+    if v.is_empty() {
         for sub in cmap.subtables {
             sub.codepoints(|c| {
                 if (0xF020..=0xF0FF).contains(&c) {
-                    set.insert(c);
+                    v.push(c);
                 }
             });
         }
     }
-    Ok(set.into_iter().take(tope).collect())
+    v.sort_unstable();
+    v.dedup();
+    v
 }
 
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    /// El número de la tarjeta y el del mapa de la ficha tienen que ser el mismo.
+    #[test]
+    fn cuenta_los_mismos_caracteres_que_ensena_la_ficha() {
+        let ruta = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/GochiHand-Regular.ttf");
+        let n = caras(&ruta).unwrap()[0].caracteres;
+        assert!(n > 90, "Gochi Hand trae el alfabeto latino: {n}");
+        assert_eq!(n as usize, caracteres(&ruta, usize::MAX).unwrap().len());
+        assert_eq!(caracteres(&ruta, 10).unwrap().len(), 10);
+    }
+
+    /// Un cmap roto con un tramo de 4.000 millones no se recorre.
+    #[test]
+    fn un_cmap_roto_no_cuelga_la_lectura() {
+        let mut d = vec![0u8; 12 + 28];
+        d[3] = 1; // una subtabla
+        d[5] = 3; // Windows
+        d[7] = 10; // UCS-4
+        d[11] = 12; // empieza en 12
+        d[13] = 12; // formato 12
+        d[19] = 28;
+        d[27] = 1; // un tramo
+        d[32..36].copy_from_slice(&u32::MAX.to_be_bytes());
+        assert!(!cmap_razonable(&d));
+        assert!(puntos(&d).is_empty());
+        d[32..36].copy_from_slice(&0x7Eu32.to_be_bytes());
+        assert!(cmap_razonable(&d));
+    }
 
     /// Gochi Hand, la que usa el repo para probar, solo trae alfabeto latino.
     #[test]

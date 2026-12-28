@@ -1,4 +1,5 @@
 <script>
+  import Logo from "./Logo.svelte";
   import { SlidersHorizontal, Sun, Moon, Plus, ChevronRight } from "@lucide/svelte";
   import Segmentado from "./Segmentado.svelte";
   import Actualizacion from "./Actualizacion.svelte";
@@ -128,7 +129,7 @@
 
 <aside>
   <div class="cabeza" data-tauri-drag-region>
-    <img src="/icon.svg" width="24" height="24" alt="" draggable="false" />
+    <Logo tam={24} />
     <span class="marca" data-tauri-drag-region>tuna-fonts<i>.</i></span>
   </div>
 

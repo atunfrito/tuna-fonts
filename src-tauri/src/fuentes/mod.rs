@@ -166,14 +166,25 @@ fn escribir_json<T: Serialize>(ruta: &Path, v: &T) -> Result<(), String> {
     fs::rename(&tmp, ruta).map_err(|e| e.to_string())
 }
 
+/// Si el archivo ya no está donde se apuntó pero sí en la carpeta de datos de
+/// ahora, es el mismo: la portable va en un USB y le ha cambiado la letra.
+fn recolocar(mut v: Vec<Guardada>, carpeta: &Path) -> Vec<Guardada> {
+    for g in v.iter_mut().filter(|g| !g.archivo.is_file()) {
+        if let Some(aqui) = g.archivo.file_name().map(|n| carpeta.join(n)).filter(|p| p.is_file()) {
+            g.archivo = aqui;
+        }
+    }
+    v
+}
+
 pub fn guardadas(ent: &Entorno) -> Vec<Guardada> {
-    leer_json(&ent.datos.join("desactivadas.json"))
+    recolocar(leer_json(&ent.datos.join("desactivadas.json")), &ent.desactivadas())
 }
 pub fn poner_guardadas(ent: &Entorno, v: &[Guardada]) -> Result<(), String> {
     escribir_json(&ent.datos.join("desactivadas.json"), &v)
 }
 pub fn respaldadas(ent: &Entorno) -> Vec<Guardada> {
-    leer_json(&ent.datos.join("respaldo-sistema.json"))
+    recolocar(leer_json(&ent.datos.join("respaldo-sistema.json")), &ent.respaldo())
 }
 pub fn poner_respaldadas(ent: &Entorno, v: &[Guardada]) -> Result<(), String> {
     escribir_json(&ent.datos.join("respaldo-sistema.json"), &v)
@@ -374,6 +385,9 @@ pub struct Familia {
     /// estado de cada carpeta vigilada (todo, parte o nada activo).
     #[serde(default)]
     pub apagados: Vec<String>,
+    /// Cuántos caracteres tiene su estilo normal (0 si no se sabe).
+    #[serde(default)]
+    pub caracteres: u32,
 }
 
 /// Agrupa las entradas ya leídas por familia.
@@ -403,6 +417,7 @@ pub fn agrupar(entradas: &[Entrada], caras: &dyn Fn(&Path) -> Result<Vec<Cara>, 
                         duplicados: vec![],
                         muestra: String::new(),
                         apagados: if e.activa { vec![] } else { vec![archivo.clone()] },
+                        caracteres: 0,
                     },
                 );
             }
@@ -423,6 +438,7 @@ pub fn agrupar(entradas: &[Entrada], caras: &dyn Fn(&Path) -> Result<Vec<Cara>, 
                         duplicados: vec![],
                         muestra: String::new(),
                         apagados: vec![],
+                        caracteres: c.caracteres,
                     });
                     for r in &c.rasgos {
                         if !f.rasgos.contains(r) {
@@ -444,6 +460,7 @@ pub fn agrupar(entradas: &[Entrada], caras: &dyn Fn(&Path) -> Result<Vec<Cara>, 
                         f.archivo = archivo.clone();
                         f.categoria = c.categoria.clone();
                         f.subcategoria = c.subcategoria.clone();
+                        f.caracteres = c.caracteres;
                     }
                     let repetido = f.estilos.iter().find(|s| s.nombre == c.estilo && s.peso == c.peso && s.cursiva == c.cursiva);
                     if let Some(s) = repetido {

@@ -27,7 +27,8 @@ pub struct Cache {
 // 5: cada cara dice qué muestra sabe escribir (muestra), no solo si trae ideogramas.
 // 6: subcategoría dentro de serif y sans.
 // 7: el cambio de reglas de clasificación CJK invalida las categorías guardadas.
-const VERSION: u32 = 7;
+// 8: cada cara dice cuántos caracteres tiene.
+const VERSION: u32 = 8;
 
 fn sello(ruta: &Path) -> Option<(u64, u64)> {
     let m = fs::metadata(ruta).ok()?;

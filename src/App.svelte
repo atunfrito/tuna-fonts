@@ -14,6 +14,7 @@
   import TarjetaGoogle from "./componentes/TarjetaGoogle.svelte";
   import FilaGoogle from "./componentes/FilaGoogle.svelte";
   import MenuContextual from "./componentes/MenuContextual.svelte";
+  import MenuOT from "./componentes/MenuOT.svelte";
   import VistaGoogle from "./componentes/VistaGoogle.svelte";
   import Vacio from "./componentes/Vacio.svelte";
   import Esqueleto from "./componentes/Esqueleto.svelte";
@@ -48,6 +49,8 @@
   const sel = new SvelteSet();
   // Menú del clic derecho: { x, y, f }.
   let menu = $state(null);
+  // Menú del botón «OT» de una tarjeta: { x, y, f }.
+  let menuOT = $state(null);
   function abrirMenu(e, f) {
     e.preventDefault();
     menu = { x: e.clientX, y: e.clientY, f };
@@ -623,6 +626,7 @@
     onfav={() => alternarFavorita(f.nombre)}
     onarrastre={(e) => arrastrar(e, f)}
     oncontexto={(e) => abrirMenu(e, f)}
+    onot={(r) => (menuOT = { x: r.right, y: r.bottom + 6, f })}
   />
 {/snippet}
 
@@ -942,6 +946,9 @@
 
     {#if menu}
       <MenuContextual x={menu.x} y={menu.y} titulo={sel.has(menu.f.nombre) && sel.size > 1 ? t("seleccionadasN", { n: sel.size }) : menu.f.nombre} opciones={opcionesMenu} oncerrar={() => (menu = null)} />
+    {/if}
+    {#if menuOT}
+      <MenuOT x={menuOT.x} y={menuOT.y} f={menuOT.f} estilo={estiloDe(menuOT.f)} oncerrar={() => (menuOT = null)} />
     {/if}
 
     {#if soltando}

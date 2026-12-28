@@ -145,7 +145,7 @@
 
   {#if glifos.length}
     <div class="bloque">
-      <span class="etiqueta">{t("allChars")} · {glifos.length}</span>
+      <span class="etiqueta">{t("allChars")} · {glifos.length}{f.caracteres > glifos.length ? ` / ${f.caracteres}` : ""}</span>
       <!-- La fuente va en el contenedor (las casillas la heredan) y un solo clic
            para todas: con 1.000+ caracteres, mucho menos trabajo al pintar. -->
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->

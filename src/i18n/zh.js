@@ -58,6 +58,10 @@ export default {
   "nov.42": "文件夹中的字体不再被占用",
   "nov.43": "多字重的字体家族，每个字重都按真实样子显示",
   "nov.44": "单个项目的提示改用单数，中文和日文更自然",
+  "nov.45": "卡片上显示字体包含多少个字符",
+  "nov.46": "卡片上的“OT”按钮可查看字体的 opentype 功能",
+  "nov.47": "拖入 .7z 或 .rar 也能安装（windows 11）",
+  "nov.48": "便携版把所有数据放在旁边，适合放进 u 盘",
   "nov.33": "监视文件夹支持子文件夹：一键启用或停用",
   "nov.34": "侧边栏分区可收起，也可在设置中隐藏",
   "nov.35": "衬线与无衬线的子分类：旧式、怪诞、几何……",
@@ -84,6 +88,7 @@ export default {
   // Hand, que sólo trae subconjunto latino: en chino se perdería el trazo manual y
   // caería a una fuente del sistema, así que se queda en su idioma original.
   madeIn: "made in the cave",
+  felicesFiestas: "happy holidays from the cave",
   clearSel: "取消选择（esc）",
   specimen: "打开样张",
   removeCmp: "移出对比",
@@ -368,6 +373,8 @@ export default {
   "ras.zero": "斜线零",
   "ras.zeroPista": "带斜线的 0，避免与 O 混淆（zero）",
   "rasgos.titulo": "OPENTYPE 功能 · {n}",
+  "tarjeta.caracteres": "{n} 个字符",
+  "tarjeta.ot": "opentype 功能",
   "info.titulo": "信息",
   "info.comoSale": "在应用中显示为",
   "info.disenador": "设计师",

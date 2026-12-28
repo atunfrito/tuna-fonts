@@ -42,6 +42,9 @@ pub struct Estado {
     /// Ajuste: las fuentes de carpetas vigiladas empiezan desactivadas.
     carpetas_apagadas: std::sync::atomic::AtomicBool,
     vigilante: Mutex<Option<notify::RecommendedWatcher>>,
+    /// La carpeta del ejecutable, si es una portable con sus datos al lado: lo que
+    /// haya dentro se apunta relativo a ella (ver `apuntar_ruta`).
+    base: Option<PathBuf>,
 }
 
 impl Estado {
@@ -57,7 +60,7 @@ impl Estado {
         self.ent.datos.join("carpetas-marcas.json")
     }
     fn guardar_marcas(&self) {
-        let marcas: Vec<String> = self.apagadas.lock().unwrap().iter().cloned().collect();
+        let marcas: Vec<String> = self.apagadas.lock().unwrap().iter().map(|k| apuntar_ruta(self.base.as_deref(), Path::new(k))).collect();
         let _ = fs::create_dir_all(&self.ent.datos);
         let _ = fs::write(self.archivo_marcas(), serde_json::to_vec(&marcas).unwrap_or_default());
     }
@@ -482,8 +485,33 @@ async fn info_fuente(ruta: String) -> Result<fuentes::leer::Info, String> {
 
 // ---- carpetas vigiladas ----
 
+/// Cómo se apunta una ruta en los archivos de datos. En una portable, lo que está
+/// dentro de su carpeta se guarda como «.\fuentes»: así un USB funciona aunque en
+/// el otro PC tenga otra letra. Lo demás, con la ruta entera.
+fn apuntar_ruta(base: Option<&Path>, ruta: &Path) -> String {
+    let entera = || ruta.to_string_lossy().into_owned();
+    let Some(base) = base else { return entera() };
+    let mut resto = ruta.components();
+    for b in base.components() {
+        if resto.next().is_none_or(|r| r.as_os_str().to_string_lossy().to_lowercase() != b.as_os_str().to_string_lossy().to_lowercase()) {
+            return entera();
+        }
+    }
+    Path::new(".").join(resto.as_path()).to_string_lossy().into_owned()
+}
+
+/// Lo contrario de `apuntar_ruta`.
+fn leer_ruta(base: Option<&Path>, apuntada: &str) -> PathBuf {
+    let p = Path::new(apuntada);
+    match (base, p.strip_prefix(".")) {
+        (Some(b), Ok(resto)) if resto.as_os_str().is_empty() => b.to_path_buf(),
+        (Some(b), Ok(resto)) => b.join(resto),
+        _ => p.to_path_buf(),
+    }
+}
+
 fn guardar_carpetas(estado: &Estado) {
-    let c: Vec<String> = estado.carpetas.lock().unwrap().iter().map(|p| p.to_string_lossy().into_owned()).collect();
+    let c: Vec<String> = estado.carpetas.lock().unwrap().iter().map(|p| apuntar_ruta(estado.base.as_deref(), p)).collect();
     let _ = fs::create_dir_all(&estado.ent.datos);
     let _ = fs::write(estado.archivo_carpetas(), serde_json::to_vec(&c).unwrap_or_default());
 }
@@ -527,7 +555,7 @@ fn lista_carpetas(estado: &Estado) -> Vec<Carpeta> {
         .unwrap()
         .iter()
         .map(|p| {
-            let comps: Vec<String> = p.components().rev().take(2).map(|c| c.as_os_str().to_string_lossy().to_lowercase()).collect();
+            let comps: Vec<String> = p.components().rev().filter(|c| matches!(c, std::path::Component::Normal(_))).take(2).map(|c| c.as_os_str().to_string_lossy().to_lowercase()).collect();
             let nombre = comps.into_iter().rev().collect::<Vec<_>>().join("\\");
             Carpeta { ruta: p.to_string_lossy().into_owned(), nombre }
         })
@@ -625,6 +653,12 @@ const CARPETA_DATOS_PORTABLE: &str = "tuna-fonts-data";
 fn carpeta_portable_de(exe: &Path) -> Option<PathBuf> {
     let dir = exe.parent()?;
     (!dir.join("uninstall.exe").is_file()).then(|| dir.join(CARPETA_DATOS_PORTABLE))
+}
+
+/// La carpeta de la portable, solo si usa los datos que tiene al lado. Con los de
+/// `%APPDATA%` no: los comparte con la instalada, que no entendería rutas relativas.
+fn base_portable(exe: &Path, datos: &Path) -> Option<PathBuf> {
+    (carpeta_portable_de(exe)?.as_path() == datos).then(|| exe.parent().map(Path::to_path_buf)).flatten()
 }
 
 fn es_portable_en(exe: &Path) -> bool {
@@ -729,6 +763,7 @@ fn abrir_web(cual: String) -> Result<(), String> {
         "release" => "https://github.com/atunfrito/tuna-fonts/releases/latest",
         "fallo" => "https://github.com/atunfrito/tuna-fonts/issues/new/choose",
         "tuna-dlp" => "https://github.com/atunfrito/tuna-dlp",
+        "tuna-pdf" => "https://github.com/atunfrito/tuna-pdf",
         "repo" => "https://github.com/atunfrito/tuna-fonts",
         // Solo el recuadro para donar (el que usa el botón flotante de Ko-fi), sin el resto de la página.
         "kofi" => "https://ko-fi.com/atunfrito?hidefeed=true&widget=true&embed=true",
@@ -893,13 +928,14 @@ pub fn run() {
                 let _ = fs::write(&marca, &version);
             }
             let ent = Entorno::real(datos.clone());
+            let base = std::env::current_exe().ok().and_then(|e| base_portable(&e, &datos));
             let cache = Cache::cargar(&datos.join("fonts-cache.json"));
             let carpetas: Vec<PathBuf> = fs::read(datos.join("carpetas.json"))
                 .ok()
                 .and_then(|b| serde_json::from_slice::<Vec<String>>(&b).ok())
                 .unwrap_or_default()
                 .into_iter()
-                .map(PathBuf::from)
+                .map(|r| leer_ruta(base.as_deref(), &r))
                 .collect();
 
             // Vistas previas de las que no están instaladas ahora (desactivadas,
@@ -921,11 +957,22 @@ pub fn run() {
                     fs::read(datos.join("carpetas-marcas.json"))
                         .ok()
                         .and_then(|b| serde_json::from_slice::<HashSet<String>>(&b).ok())
-                        .unwrap_or_default(),
+                        .unwrap_or_default()
+                        .iter()
+                        .map(|k| fuentes::clave_ruta(&leer_ruta(base.as_deref(), k)))
+                        .collect(),
                 ),
                 carpetas_apagadas: Default::default(),
                 vigilante: Mutex::default(),
+                base,
             });
+            // Las portables de antes apuntaban la ruta entera: se pasan a relativa ya,
+            // sin esperar a que se cambie una carpeta.
+            if handle.state::<Estado>().base.is_some() {
+                let estado = handle.state::<Estado>();
+                guardar_carpetas(&estado);
+                estado.guardar_marcas();
+            }
             vigilar(&handle);
 
             let ajustes = leer_ajustes(&handle);
@@ -1059,6 +1106,60 @@ mod pruebas_archivos {
             assert_eq!(fs::read(&rutas[0]).unwrap(), fuente);
             assert_eq!(escritas, bytes);
         }
+    }
+}
+
+#[cfg(test)]
+mod pruebas_usb {
+    use super::*;
+
+    #[test]
+    fn lo_de_dentro_de_la_portable_sigue_a_la_letra_de_unidad() {
+        let (antes, ahora) = (Path::new(r"E:\tuna"), Path::new(r"F:\tuna"));
+        let apuntada = apuntar_ruta(Some(antes), Path::new(r"e:\TUNA\Fuentes\Serif"));
+        assert_eq!(apuntada, r".\Fuentes\Serif");
+        assert_eq!(leer_ruta(Some(ahora), &apuntada), Path::new(r"F:\tuna\Fuentes\Serif"));
+        // La propia carpeta del ejecutable, y el ejecutable suelto en la raíz del USB.
+        assert_eq!(leer_ruta(Some(ahora), &apuntar_ruta(Some(antes), antes)), ahora);
+        let raiz = apuntar_ruta(Some(Path::new(r"E:\")), Path::new(r"E:\fuentes"));
+        assert_eq!(leer_ruta(Some(Path::new(r"G:\")), &raiz), Path::new(r"G:\fuentes"));
+    }
+
+    #[test]
+    fn lo_de_fuera_y_la_instalada_guardan_la_ruta_entera() {
+        let fuera = r"D:\fuentes";
+        assert_eq!(apuntar_ruta(Some(Path::new(r"E:\tuna")), Path::new(fuera)), fuera);
+        assert_eq!(apuntar_ruta(Some(Path::new(r"E:\tuna")), Path::new(r"E:\tuna-otra")), r"E:\tuna-otra");
+        assert_eq!(apuntar_ruta(None, Path::new(fuera)), fuera);
+        assert_eq!(leer_ruta(Some(Path::new(r"E:\tuna")), fuera), Path::new(fuera));
+    }
+
+    #[test]
+    fn solo_es_relativa_con_los_datos_al_lado() {
+        let tmp = tempfile::tempdir().unwrap();
+        let exe = tmp.path().join("tuna-fonts.exe");
+        assert_eq!(base_portable(&exe, &tmp.path().join(CARPETA_DATOS_PORTABLE)).as_deref(), Some(tmp.path()));
+        assert_eq!(base_portable(&exe, &tmp.path().join("appdata")), None);
+        fs::write(tmp.path().join("uninstall.exe"), b"x").unwrap();
+        assert_eq!(base_portable(&exe, &tmp.path().join(CARPETA_DATOS_PORTABLE)), None);
+    }
+
+    #[test]
+    fn las_desactivadas_se_encuentran_aunque_cambie_la_letra() {
+        let tmp = tempfile::tempdir().unwrap();
+        let mut ent = Entorno::real(tmp.path().to_path_buf());
+        ent.tocar_windows = false;
+        fs::create_dir_all(ent.desactivadas()).unwrap();
+        fs::write(ent.desactivadas().join("a.ttf"), b"x").unwrap();
+        let g = fuentes::Guardada {
+            archivo: PathBuf::from(r"Q:\tuna-fonts-data\desactivadas\a.ttf"),
+            original: PathBuf::from(r"C:\f\a.ttf"),
+            valor: "a".into(),
+            datos: "a.ttf".into(),
+            origen: Origen::Usuario,
+        };
+        fuentes::poner_guardadas(&ent, &[g]).unwrap();
+        assert_eq!(fuentes::guardadas(&ent)[0].archivo, ent.desactivadas().join("a.ttf"));
     }
 }
 

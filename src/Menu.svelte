@@ -2,6 +2,7 @@
   // El menú del clic derecho en la bandeja (ver src-tauri/src/bandeja.rs).
   // No importa ajustes ni i18n: esos guardan ajustes al cargarse y pisarían los
   // de la ventana principal. Los textos y el tema los manda ella.
+  import Logo from "./componentes/Logo.svelte";
   import { invoke } from "@tauri-apps/api/core";
   import { listen } from "@tauri-apps/api/event";
   import { AppWindow, Search, Compass, SlidersHorizontal, Power } from "@lucide/svelte";
@@ -52,7 +53,7 @@
   {#key abierto}
     <div class="menu" role="menu">
       <div class="cabeza">
-        <img src="/icon.svg" width="26" height="26" alt="" draggable="false" />
+        <Logo tam={26} />
         <div class="textos">
           <span class="marca">tuna-fonts<i>.</i></span>
           <span class="estado num"><span class="punto" class:vivo={e.carpetas > 0}></span>{e.estado || "tuna-fonts"}</span>
